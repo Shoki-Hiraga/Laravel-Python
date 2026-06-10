@@ -78,8 +78,9 @@ Route::post('/purchase-results-images', [PurchaseResultsImageController::class, 
 // ---- PDF to Excel ----
 Route::get('/pdf-to-excel', [PdfToExcelController::class, 'index'])->name('pdf');
 Route::post('/pdf-to-excel/upload', [PdfToExcelController::class, 'upload']);
-Route::post('/pdf-to-excel/process', [PdfToExcelController::class, 'process']);
-Route::get('/pdf-to-excel/download', [PdfToExcelController::class, 'download']);
+Route::get('/pdf-to-excel/{id}', [PdfToExcelController::class, 'show']);
+Route::post('/pdf-to-excel/{id}/process', [PdfToExcelController::class, 'process']);
+Route::get('/pdf-to-excel/{id}/download', [PdfToExcelController::class, 'download']);
 
 // ---- Auth Required (Breeze) ----
 Route::middleware(['auth', 'verified'])->group(function () {

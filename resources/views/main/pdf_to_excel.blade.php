@@ -8,7 +8,7 @@
 </head>
 <body>
 
-    {{-- ローディングオーバーレイ（実行ボタン押下時に表示） --}}
+    {{-- ローディングオーバーレイ --}}
     <div id="loading-overlay" style="display: none;">
         <div class="spinner"></div>
         <p>PDF変換を実行中です。<br>しばらくお待ちください...</p>
@@ -41,8 +41,8 @@
         {{-- アップロード・実行セクション（ログ表示中は非表示） --}}
         @if (!isset($log))
         <div class="functional-section">
-            <h2>① PDFファイルをアップロード</h2>
 
+            <h2>① PDFファイルをアップロード</h2>
             <form action="/pdf-to-excel/upload" method="POST" enctype="multipart/form-data" class="form-section">
                 @csrf
                 <input type="file" id="fileInput" name="pdfs[]" multiple accept=".pdf" required>
@@ -51,12 +51,9 @@
             </form>
 
             <h2>② 変換実行</h2>
-
-            @if (session('batch_id') || isset($batch_id))
-                @php $currentBatchId = session('batch_id') ?? $batch_id; @endphp
-                <form action="/pdf-to-excel/process" method="POST" class="form-section" id="process-form">
+            @if (isset($batch))
+                <form action="/pdf-to-excel/{{ $batch->id }}/process" method="POST" class="form-section" id="process-form">
                     @csrf
-                    <input type="hidden" name="batch_id" value="{{ $currentBatchId }}">
                     <button type="submit">変換実行</button>
                 </form>
             @else
@@ -64,6 +61,7 @@
                     <button type="button" disabled>変換実行（先にアップロードしてください）</button>
                 </form>
             @endif
+
         </div>
         @endif
 
@@ -87,7 +85,7 @@
                 <ul class="image-list">
                     <li>
                         USS出品依頼票.xlsx
-                        <a href="/pdf-to-excel/download?batch_id={{ $batch_id }}">ダウンロード</a>
+                        <a href="/pdf-to-excel/{{ $batch->id }}/download">ダウンロード</a>
                     </li>
                 </ul>
                 <p style="font-size: 0.85rem; color: #888; margin-top: 8px;">
@@ -117,7 +115,6 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
-    // ---- ファイル選択プレビュー（image.blade.php と同じ実装） ----
     const fileInput = document.getElementById("fileInput");
     const fileList  = document.getElementById("fileList");
     let selectedFiles = [];
@@ -150,7 +147,6 @@ document.addEventListener("DOMContentLoaded", function () {
         renderFileList();
     };
 
-    // ---- 実行ボタン：ローディング表示（image.blade.php と同じ実装） ----
     const processForm = document.getElementById('process-form');
     if (processForm) {
         processForm.addEventListener('submit', function () {
@@ -159,15 +155,14 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // ---- 完了モーダルのボタン処理 ----
     @if (isset($log))
-        const resultModal    = document.getElementById('result-modal');
-        const downloadBtn    = document.getElementById('download-modal-btn');
-        const viewLogBtn     = document.getElementById('view-log-btn');
+        const resultModal = document.getElementById('result-modal');
+        const downloadBtn = document.getElementById('download-modal-btn');
+        const viewLogBtn  = document.getElementById('view-log-btn');
 
         @if (isset($xlsx_ready) && $xlsx_ready)
             downloadBtn.addEventListener('click', function () {
-                window.location.href = '/pdf-to-excel/download?batch_id={{ $batch_id }}';
+                window.location.href = '/pdf-to-excel/{{ $batch->id }}/download';
             });
         @else
             downloadBtn.style.display = 'none';

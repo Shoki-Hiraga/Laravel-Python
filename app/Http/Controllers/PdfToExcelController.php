@@ -6,9 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use App\Models\PdfBatch;
 
 class PdfToExcelController extends Controller
 {
+    // ImageController と同じ anaconda3 環境の Python を使用
     private string $pythonBin  = '/home/chasercb750/anaconda3/envs/rembg-env/bin/python3';
     private string $scriptPath = 'app/python-dev/aseesment_scan.py';
 
@@ -38,60 +40,65 @@ class PdfToExcelController extends Controller
         foreach ($request->file('pdfs') as $pdf) {
             $originalName  = $pdf->getClientOriginalName();
             $stored        = $pdf->storeAs($dirPath, $originalName);
-            $storedFiles[] = [
-                'path'     => $stored,
-                'original' => $originalName,
-            ];
+            $storedFiles[] = $stored;
         }
 
-        // フォルダ作成後に権限を付与（Webサーバーが読めるように）
+        // フォルダ権限を付与（Webサーバーが読めるように）
         if (is_dir($dirAbsPath)) {
             chmod($dirAbsPath, 0755);
         }
 
-        session([
-            "pdf_batch_{$batchId}" => [
-                'files'     => $storedFiles,
-                'dir_path'  => $dirPath,
-                'xlsx_path' => null,
-                'status'    => 'uploaded',
-            ],
+        // DBにレコード作成
+        $batch = PdfBatch::create([
+            'dir_path' => $dirPath,
+            'status'   => 'uploaded',
         ]);
 
-        return redirect('/pdf-to-excel')->with([
-            'batch_id' => $batchId,
-            'status'   => count($storedFiles) . '件のPDFをアップロードしました。',
+        return redirect('/pdf-to-excel/' . $batch->id)->with([
+            'status' => count($storedFiles) . '件のPDFをアップロードしました。',
         ]);
+    }
+
+    // ----------------------------------------------------------------
+    // アップロード完了画面（変換実行ボタンを表示）
+    // ----------------------------------------------------------------
+    public function show($id)
+    {
+        $batch = PdfBatch::findOrFail($id);
+        return view('main.pdf_to_excel', compact('batch'));
     }
 
     // ----------------------------------------------------------------
     // Python実行：PDF → Excel 変換
     // ----------------------------------------------------------------
-    public function process(Request $request)
+    public function process(Request $request, $id)
     {
-        $batchId = $request->input('batch_id');
-        $batch   = session("pdf_batch_{$batchId}");
-
-        if (!$batch) {
-            return redirect('/pdf-to-excel')->with('status', 'セッションが見つかりません。もう一度アップロードしてください。');
-        }
+        $batch = PdfBatch::findOrFail($id);
 
         $scriptAbsPath = base_path($this->scriptPath);
+        $dirAbsPath    = storage_path('app/' . $batch->dir_path);
         $xlsxName      = 'output_' . date('Ymd_His') . '.xlsx';
-        $xlsxRelPath   = $batch['dir_path'] . '/' . $xlsxName;
+        $xlsxRelPath   = $batch->dir_path . '/' . $xlsxName;
         $xlsxAbsPath   = storage_path('app/' . $xlsxRelPath);
 
-        $pdfArgs = [];
-        foreach ($batch['files'] as $f) {
-            $pdfArgs[] = '"' . storage_path('app/' . $f['path']) . '"';
+        // フォルダ内のPDFを全て取得
+        $pdfFiles = glob($dirAbsPath . '/*.pdf');
+        if (empty($pdfFiles)) {
+            return view('main.pdf_to_excel', [
+                'batch'  => $batch,
+                'log'    => ['❌ PDFファイルが見つかりませんでした。'],
+                'status' => 'PDFファイルが見つかりませんでした。',
+            ]);
         }
 
-        $cmd = "{$this->pythonBin} \"{$scriptAbsPath}\" " . implode(' ', $pdfArgs) . " --output \"{$xlsxAbsPath}\"";
+        $pdfArgs = array_map(fn($p) => '"' . $p . '"', $pdfFiles);
+        $cmd     = "{$this->pythonBin} \"{$scriptAbsPath}\" " . implode(' ', $pdfArgs) . " --output \"{$xlsxAbsPath}\"";
 
         $output    = [];
         $returnVar = 0;
         exec($cmd . ' 2>&1', $output, $returnVar);
 
+        // ImageController と同じスタイルのログ配列
         $log   = [];
         $log[] = "Pythonスクリプト: {$scriptAbsPath}";
         $log[] = "コマンド: {$cmd}";
@@ -102,63 +109,57 @@ class PdfToExcelController extends Controller
 
         if ($returnVar !== 0 || !file_exists($xlsxAbsPath)) {
             $log[] = "❌ 処理に失敗しました。";
-
             return view('main.pdf_to_excel', [
-                'batch_id' => $batchId,
-                'log'      => $log,
-                'status'   => '変換処理に失敗しました。ログを確認してください。',
+                'batch'  => $batch,
+                'log'    => $log,
+                'status' => '変換処理に失敗しました。ログを確認してください。',
             ]);
         }
 
         $log[] = "✅ 処理成功 → {$xlsxAbsPath}";
 
-        $batch['xlsx_path'] = $xlsxRelPath;
-        $batch['status']    = 'done';
-        session(["pdf_batch_{$batchId}" => $batch]);
+        // DBを更新
+        $batch->update([
+            'xlsx_path' => $xlsxRelPath,
+            'status'    => 'done',
+        ]);
 
         return view('main.pdf_to_excel', [
-            'batch_id'   => $batchId,
+            'batch'      => $batch,
             'log'        => $log,
             'xlsx_ready' => true,
-            'status'     => count($batch['files']) . '件の変換が完了しました。',
+            'status'     => count($pdfFiles) . '件の変換が完了しました。',
         ]);
     }
 
     // ----------------------------------------------------------------
     // Excelダウンロード & ファイル全削除
     // ----------------------------------------------------------------
-    public function download(Request $request)
+    public function download($id)
     {
-        $batchId = $request->query('batch_id');
+        $batch = PdfBatch::findOrFail($id);
 
-        if (!$batchId) {
-            return redirect('/pdf-to-excel')->with('status', 'batch_idが指定されていません。もう一度アップロードしてください。');
-        }
-
-        // セッションに頼らず、フォルダを直接探してxlsxファイルを見つける
-        $dirAbsPath = storage_path('app/pdf_uploads/' . $batchId);
-
-        if (!is_dir($dirAbsPath)) {
-            Log::warning('⚠️ バッチフォルダが存在しません', ['path' => $dirAbsPath]);
+        if ($batch->status !== 'done' || !$batch->xlsx_path) {
+            Log::warning('⚠️ 変換が完了していません', ['id' => $id]);
             return redirect('/pdf-to-excel')->with('status', 'Excelファイルが見つかりませんでした。もう一度「変換実行」してください。');
         }
 
-        // フォルダ内のxlsxファイルを検索
-        $xlsxFiles = glob($dirAbsPath . '/*.xlsx');
-
-        if (empty($xlsxFiles)) {
-            Log::warning('⚠️ xlsxファイルが存在しません', ['dir' => $dirAbsPath]);
-            return redirect('/pdf-to-excel')->with('status', 'Excelファイルが見つかりませんでした。もう一度「変換実行」してください。');
-        }
-
-        // 最新のxlsxを使用（複数あれば最新）
-        $xlsxAbsPath  = end($xlsxFiles);
+        $xlsxAbsPath  = storage_path('app/' . $batch->xlsx_path);
+        $dirPath      = $batch->dir_path;
         $downloadName = 'USS出品依頼票_' . date('Ymd_His') . '.xlsx';
 
-        // ダウンロード後にフォルダごと削除
-        $dirRelPath = 'pdf_uploads/' . $batchId;
-        Storage::deleteDirectory($dirRelPath);
-        session()->forget("pdf_batch_{$batchId}");
+        if (!file_exists($xlsxAbsPath)) {
+            Log::warning('⚠️ Excelファイルが存在しません', ['path' => $xlsxAbsPath]);
+            return redirect('/pdf-to-excel')->with('status', 'Excelファイルが見つかりませんでした。もう一度「変換実行」してください。');
+        }
+
+        // DBから削除
+        $batch->delete();
+
+        // レスポンス送信後にフォルダごと削除
+        register_shutdown_function(function () use ($dirPath) {
+            Storage::deleteDirectory($dirPath);
+        });
 
         return response()->download($xlsxAbsPath, $downloadName)->deleteFileAfterSend(true);
     }
