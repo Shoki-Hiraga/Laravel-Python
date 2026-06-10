@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PythonController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\ImageController;
+use App\Http\Controllers\PdfToExcelController;
 use App\Http\Controllers\PurchaseResultsImageController;
 use App\Http\Controllers\PythonRunnerController;
 use App\Http\Controllers\PythonRunnerWindowsController;
@@ -73,6 +74,12 @@ Route::get('/purchase-results-images/create', [PurchaseResultsImageController::c
 Route::get('/purchase-results-images/{id}/download', [PurchaseResultsImageController::class, 'download'])->name('purchase_results_images.download');
 Route::delete('/purchase-results-images/{id}', [PurchaseResultsImageController::class, 'destroy'])->name('purchase_results_images.destroy');
 Route::post('/purchase-results-images', [PurchaseResultsImageController::class, 'store'])->name('purchase_results_images.store');
+
+// ---- PDF to Excel ----
+Route::get('/pdf-to-excel', [PdfToExcelController::class, 'index'])->name('pdf');
+Route::post('/pdf-to-excel/upload', [PdfToExcelController::class, 'upload']);
+Route::post('/pdf-to-excel/process', [PdfToExcelController::class, 'process']);
+Route::get('/pdf-to-excel/download', [PdfToExcelController::class, 'download']);
 
 // ---- Auth Required (Breeze) ----
 Route::middleware(['auth', 'verified'])->group(function () {
