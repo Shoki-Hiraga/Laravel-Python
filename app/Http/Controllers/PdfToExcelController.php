@@ -9,7 +9,6 @@ use Illuminate\Support\Str;
 
 class PdfToExcelController extends Controller
 {
-    // ImageController と同じ anaconda3 環境の Python を使用
     private string $pythonBin  = '/home/chasercb750/anaconda3/envs/rembg-env/bin/python3';
     private string $scriptPath = 'app/python-dev/aseesment_scan.py';
 
@@ -31,18 +30,23 @@ class PdfToExcelController extends Controller
             'pdfs.*' => 'required|file|mimes:pdf|max:20480',
         ]);
 
-        // バッチIDを生成してセッションに保存
-        $batchId  = Str::uuid()->toString();
-        $dirPath  = "pdf_uploads/{$batchId}";
+        $batchId    = Str::uuid()->toString();
+        $dirPath    = "pdf_uploads/{$batchId}";
+        $dirAbsPath = storage_path('app/' . $dirPath);
 
         $storedFiles = [];
         foreach ($request->file('pdfs') as $pdf) {
-            $originalName = $pdf->getClientOriginalName();
-            $stored       = $pdf->storeAs($dirPath, $originalName);
+            $originalName  = $pdf->getClientOriginalName();
+            $stored        = $pdf->storeAs($dirPath, $originalName);
             $storedFiles[] = [
                 'path'     => $stored,
                 'original' => $originalName,
             ];
+        }
+
+        // フォルダ作成後に権限を付与（Webサーバーが読めるように）
+        if (is_dir($dirAbsPath)) {
+            chmod($dirAbsPath, 0755);
         }
 
         session([
@@ -77,7 +81,6 @@ class PdfToExcelController extends Controller
         $xlsxRelPath   = $batch['dir_path'] . '/' . $xlsxName;
         $xlsxAbsPath   = storage_path('app/' . $xlsxRelPath);
 
-        // PDFの絶対パスを配列で構築
         $pdfArgs = [];
         foreach ($batch['files'] as $f) {
             $pdfArgs[] = '"' . storage_path('app/' . $f['path']) . '"';
@@ -87,11 +90,9 @@ class PdfToExcelController extends Controller
 
         $output    = [];
         $returnVar = 0;
-
         exec($cmd . ' 2>&1', $output, $returnVar);
 
-        // ImageController と同じスタイルのログ配列
-        $log = [];
+        $log   = [];
         $log[] = "Pythonスクリプト: {$scriptAbsPath}";
         $log[] = "コマンド: {$cmd}";
         $log[] = "リターンコード: {$returnVar}";
@@ -111,7 +112,6 @@ class PdfToExcelController extends Controller
 
         $log[] = "✅ 処理成功 → {$xlsxAbsPath}";
 
-        // セッション更新
         $batch['xlsx_path'] = $xlsxRelPath;
         $batch['status']    = 'done';
         session(["pdf_batch_{$batchId}" => $batch]);
@@ -130,27 +130,34 @@ class PdfToExcelController extends Controller
     public function download(Request $request)
     {
         $batchId = $request->query('batch_id');
-        $batch   = session("pdf_batch_{$batchId}");
 
-        if (!$batch || $batch['status'] !== 'done' || !$batch['xlsx_path']) {
-            Log::warning('⚠️ ダウンロードファイルが存在しません', [
-                'batch_id' => $batchId,
-            ]);
+        if (!$batchId) {
+            return redirect('/pdf-to-excel')->with('status', 'batch_idが指定されていません。もう一度アップロードしてください。');
+        }
+
+        // セッションに頼らず、フォルダを直接探してxlsxファイルを見つける
+        $dirAbsPath = storage_path('app/pdf_uploads/' . $batchId);
+
+        if (!is_dir($dirAbsPath)) {
+            Log::warning('⚠️ バッチフォルダが存在しません', ['path' => $dirAbsPath]);
             return redirect('/pdf-to-excel')->with('status', 'Excelファイルが見つかりませんでした。もう一度「変換実行」してください。');
         }
 
-        $xlsxAbsPath  = storage_path('app/' . $batch['xlsx_path']);
+        // フォルダ内のxlsxファイルを検索
+        $xlsxFiles = glob($dirAbsPath . '/*.xlsx');
+
+        if (empty($xlsxFiles)) {
+            Log::warning('⚠️ xlsxファイルが存在しません', ['dir' => $dirAbsPath]);
+            return redirect('/pdf-to-excel')->with('status', 'Excelファイルが見つかりませんでした。もう一度「変換実行」してください。');
+        }
+
+        // 最新のxlsxを使用（複数あれば最新）
+        $xlsxAbsPath  = end($xlsxFiles);
         $downloadName = 'USS出品依頼票_' . date('Ymd_His') . '.xlsx';
 
-        if (!file_exists($xlsxAbsPath)) {
-            Log::warning('⚠️ Excelファイルが存在しません', ['path' => $xlsxAbsPath]);
-            return redirect('/pdf-to-excel')->with('status', 'Excelファイルが見つかりませんでした。もう一度「変換実行」してください。');
-        }
-
-        // ダウンロード後にPDF・Excel・ディレクトリをまとめて削除
-        Storage::deleteDirectory($batch['dir_path']);
-
-        // セッション削除
+        // ダウンロード後にフォルダごと削除
+        $dirRelPath = 'pdf_uploads/' . $batchId;
+        Storage::deleteDirectory($dirRelPath);
         session()->forget("pdf_batch_{$batchId}");
 
         return response()->download($xlsxAbsPath, $downloadName)->deleteFileAfterSend(true);
