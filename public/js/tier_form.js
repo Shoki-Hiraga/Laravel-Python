@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const { baseUrl, makers: MAKERS } = window.TIER_FORM;
+  const { baseUrl, makers: MAKERS, selected: INITIAL } = window.TIER_FORM;
   const $ = id => document.getElementById(id);
   const typeIn = $("type"), trans = $("transmission"), hand = $("handle"), mileageIn = $("mileage"), cta = $("tierCta");
 
@@ -371,4 +371,10 @@
   mileageIn.addEventListener("compositionstart", () => { mileageComposing = true; });
   mileageIn.addEventListener("compositionend", () => { mileageComposing = false; onMileage(); });
   mileageIn.addEventListener("input", () => { if (!mileageComposing) onMileage(); });
+
+  /* ---------- 一覧ページの「判定する」から開いたとき、その車輌を選んだ状態にする ---------- */
+  if (INITIAL) {
+    S.maker = MAKERS.find(m => m.id === INITIAL.maker_id) || null;
+    if (S.maker) { S.model = INITIAL.model; S.grade = INITIAL.grade; applyState(true); }
+  }
 })();

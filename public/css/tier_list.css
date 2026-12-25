@@ -1,0 +1,57 @@
+/* Tierから車輌を探す（一覧ページ）。色や入力欄は tier_form.css と共通 */
+.tier-list { max-width: 1280px; margin: 0 auto; padding: 24px 24px 80px; }
+
+/* 絞り込み */
+.tier-filter { margin-top: 24px; }
+.tier-filter__tiers { display: flex; flex-wrap: wrap; gap: 8px; }
+.tier-chip {
+  --c: #555; display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 18px;
+  border: 1px solid var(--c); border-radius: 100px; background: #fff; color: var(--c);
+  font-size: 15px; font-weight: 700; line-height: 1.5; text-decoration: none;
+}
+.tier-chip small { font-size: 12px; font-weight: 500; }
+.tier-chip:hover { background: #f5f8fd; }
+.tier-chip.active { background: var(--c); color: #fff; }
+.tier-chip[data-tier="1"] { --c: #d92b12; }
+.tier-chip[data-tier="2"] { --c: #c65a00; }
+.tier-chip[data-tier="3"] { --c: #105ed3; }
+.tier-chip[data-tier="4"] { --c: #6f6f6f; }
+.tier-filter__form { display: grid; grid-template-columns: 220px 260px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; margin-top: 16px; }
+.tier-filter__form select, .tier-filter__form input[type=text] { height: 44px; }
+.tier-filter__form select, .tier-filter__form select:has(option[value=""]:checked) { color: var(--text); }
+.tier-filter__form select:disabled { color: #999; }
+.tier-filter__form button { height: 44px; padding: 0 24px; border: 0; border-radius: 4px; background: var(--blue); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.tier-filter__form button:hover { opacity: .85; }
+.tier-filter__clear { color: var(--blue); font-size: 13px; white-space: nowrap; }
+
+/* 件数・ページ送り */
+.tier-result { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin: 20px 0 8px; font-size: 14px; }
+.tier-result p { margin: 0; }
+.tier-result--bottom { justify-content: center; margin-top: 20px; }
+.tier-pager { display: flex; align-items: center; gap: 12px; }
+.tier-pager a, .tier-pager span { padding: 5px 14px; border: 1px solid var(--blue); border-radius: 4px; color: var(--blue); font-size: 13px; font-weight: 700; text-decoration: none; }
+.tier-pager a:hover { background: #ecf3fc; }
+.tier-pager span { border-color: #ddd; color: #bbb; }
+.tier-empty { margin: 60px 0; text-align: center; color: #555; }
+
+/* 表。見出しはスクロールしても上に残す */
+.tier-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 1.5; }
+.tier-table th { position: sticky; top: 0; z-index: 1; padding: 10px 12px; background: #ecf3fc; border-bottom: 1px solid #c9dbf3; text-align: left; font-weight: 700; white-space: nowrap; }
+.tier-table td { padding: 9px 12px; border-bottom: 1px solid #e6e6e6; vertical-align: middle; }
+.tier-table tbody tr:hover { background: #f7faff; }
+.tier-table__grade { font-weight: 700; word-break: break-all; }
+.tier-table__link { color: var(--blue); font-weight: 700; white-space: nowrap; }
+.tier-badge { display: inline-block; min-width: 68px; padding: 3px 8px; border-radius: 4px; background: #6f6f6f; color: #fff; font-size: 12px; font-weight: 700; text-align: center; white-space: nowrap; }
+.tier-badge[data-tier="1"] { background: #d92b12; }
+.tier-badge[data-tier="2"] { background: #c65a00; }
+.tier-badge[data-tier="3"] { background: #105ed3; }
+.tier-cond { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border: 1px solid #d8d8d8; border-radius: 4px; background: #fff; white-space: nowrap; }
+.tier-cond--none { color: #888; }
+
+@media (max-width: 1000px) {
+  .tier-list { padding: 24px 16px 60px; }
+  .tier-filter__form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tier-filter__form input[type=text] { grid-column: 1 / -1; }
+  .tier-table-wrap { overflow-x: auto; }
+  .tier-table { min-width: 960px; }
+}

@@ -86,6 +86,7 @@ Route::get('/pdf-to-excel/{id}/download', [PdfToExcelController::class, 'downloa
 // ---- Tier判定フォーム ----
 Route::prefix('tier-form')->controller(TierFormController::class)->group(function () {
     Route::get('/', 'index')->name('tier_form');
+    Route::get('/list', 'list')->name('tier_form.list');
     Route::get('/makers/{maker}/models', 'models')->whereNumber('maker')->name('tier_form.models');
     Route::get('/models/{model}/grades', 'grades')->whereNumber('model')->name('tier_form.grades');
     Route::get('/types', 'types')->name('tier_form.types');

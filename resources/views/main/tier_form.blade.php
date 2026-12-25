@@ -10,16 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/tier_form.css') }}?v={{ filemtime(public_path('css/tier_form.css')) }}">
 </head>
 <body>
-    <header class="site-header">
-        <div class="logo"><img src="{{ asset('images/tier_form/logo.png') }}" alt="CURRENT" width="97" height="38"></div>
-        <div class="header-right">
-            <div class="operator">運営：カレント<br>自動車株式会社</div>
-            <div class="tel">
-                <div class="tel-num">0120-389-777</div>
-                <div class="tel-time">受付時間9:00〜22:00(年中無休)</div>
-            </div>
-        </div>
-    </header>
+    @include('components.tier_header')
 
     <main class="main-form">
         <h2 class="form-title">Tier判定フォーム</h2>
@@ -115,6 +106,7 @@
         window.TIER_FORM = {
             baseUrl: @json(route('tier_form')),
             makers: @json($makers),
+            selected: @json($selected),
         };
     </script>
     <script src="{{ asset('js/tier_form.js') }}?v={{ filemtime(public_path('js/tier_form.js')) }}"></script>
