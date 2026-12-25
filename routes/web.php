@@ -9,6 +9,7 @@ use App\Http\Controllers\PdfToExcelController;
 use App\Http\Controllers\PurchaseResultsImageController;
 use App\Http\Controllers\PythonRunnerController;
 use App\Http\Controllers\PythonRunnerWindowsController;
+use App\Http\Controllers\TierFormController;
 
 
 /*
@@ -81,6 +82,15 @@ Route::post('/pdf-to-excel/upload', [PdfToExcelController::class, 'upload']);
 Route::get('/pdf-to-excel/{id}', [PdfToExcelController::class, 'show']);
 Route::post('/pdf-to-excel/{id}/process', [PdfToExcelController::class, 'process']);
 Route::get('/pdf-to-excel/{id}/download', [PdfToExcelController::class, 'download']);
+
+// ---- Tier判定フォーム ----
+Route::prefix('tier-form')->controller(TierFormController::class)->group(function () {
+    Route::get('/', 'index')->name('tier_form');
+    Route::get('/makers/{maker}/models', 'models')->whereNumber('maker')->name('tier_form.models');
+    Route::get('/models/{model}/grades', 'grades')->whereNumber('model')->name('tier_form.grades');
+    Route::get('/types', 'types')->name('tier_form.types');
+    Route::get('/judge', 'judge')->name('tier_form.judge');
+});
 
 // ---- Auth Required (Breeze) ----
 Route::middleware(['auth', 'verified'])->group(function () {

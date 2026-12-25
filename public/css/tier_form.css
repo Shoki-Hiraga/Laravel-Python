@@ -1,0 +1,219 @@
+/* ===== デザイントークン（qsha-oh.com/main-form 実測値） ===== */
+:root {
+  --text: #222;
+  --blue: #105ed3;          /* 見出し・ OKバッジ・ステップ・リンク */
+  --orange: #f77c19;        /* 必須バッジ */
+  --gray-badge: #bbb;       /* 任意バッジ */
+  --border-input: #ccc;     /* 入力欄（テキスト） */
+  --border-select: #e0e0e0; /* 選択欄 */
+  --placeholder: #757575;
+  --help: #666;
+  --btn-gradient: linear-gradient(90deg, #ef8333, #ee451d, #ed0707);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: #fff; color: var(--text);
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  font-size: 15px; line-height: 1.75;
+}
+
+/* ヘッダー（高さ74px・下に薄い影） */
+.site-header {
+  height: 74px; background: #fff; box-shadow: 0 2px 2px rgba(0,0,0,.08);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 76px;
+}
+.logo img { display: block; height: 38px; width: auto; }
+.header-right { display: flex; align-items: center; gap: 14px; }
+.operator { font-size: 11px; line-height: 1.4; }
+.tel { color: var(--blue); }
+.tel-num { font-size: 26px; font-weight: 700; letter-spacing: .05em; line-height: 1.2; }
+.tel-time { font-size: 11px; font-weight: 700; text-align: right; }
+
+/* メイン */
+.main-form { padding: 40px 16px 80px; }
+.form-title { margin: 0; text-align: center; font-size: 32px; font-weight: 700; line-height: 1.4; }
+.form-list { width: 100%; max-width: 723px; margin: 42px auto 0; }
+
+/* 項目ブロック（項目間：divider 1px + 上下margin 12px） */
+.f-block { padding-bottom: 12px; margin-bottom: 12px; }
+.f-label { display: flex; align-items: center; margin-bottom: 8px; }
+.f-label label { font-size: 16px; font-weight: 700; line-height: 1.5; }
+.badge {
+  display: inline-block; margin-right: 8px; font-size: 12px; font-weight: 700;
+  line-height: 1.2; padding: 4px 6px; border: 1px solid; border-radius: 2px;
+  white-space: nowrap;
+}
+.badge-required { color: var(--orange); border-color: var(--orange); background: transparent; }
+.badge-optional { color: var(--gray-badge); border-color: var(--gray-badge); background: transparent; }
+
+input[type=text], select {
+  display: block; width: 100%; font-family: inherit; color: var(--text);
+  background: #fff; border-radius: 2px; outline: none; font-size: 14px;
+  transition: border-color .15s, box-shadow .15s;
+}
+input[type=text] {
+  height: 48px; padding: 3px 7px 3px 16px; border: 1px solid var(--border-input);
+}
+select {
+  height: 48px; padding: 0 40px 0 16px; border: 1px solid var(--border-select);
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23666' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 16px center;
+}
+select:has(option[value=""]:checked) { color: #bbb; }
+select option { color: var(--text); }
+select:disabled { background-color: #f5f5f5; cursor: not-allowed; }
+::placeholder { color: var(--placeholder); opacity: 1; }
+input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.f-help { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--help); }
+
+@media (max-width: 767px) {
+  .site-header { height: 56px; padding: 0 16px; }
+  .logo img { height: 28px; }
+  .operator { display: none; }
+  .tel-num { font-size: 18px; }
+  .tel-time { display: none; }
+  .main-form { padding: 24px 16px 60px; }
+  .form-title { font-size: 24px; }
+  .form-list { margin-top: 28px; }
+}
+
+/* ===== Tier フローティングCTA（画面下部固定・stg.qsha-oh.com の下部CTAに準拠） ===== */
+.tier-cta {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
+  background: rgba(255,255,255,.91); box-shadow: 0 -4px 16px rgba(34,34,34,.18);
+  padding: 16px; transform: translateY(110%); transition: transform .3s ease;
+  pointer-events: none;
+}
+.tier-cta.is-visible { transform: translateY(0); pointer-events: auto; }
+.tier-cta__inner {
+  max-width: 723px; margin: 0 auto; display: flex; align-items: center; gap: 16px;
+}
+.tier-cta__flag {
+  flex: none; min-width: 168px; height: 67px; border-radius: 8px; color: #fff;
+  background: var(--btn-gradient); box-shadow: 0 6px 12px rgba(34,34,34,.2);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 24px; font-weight: 800; letter-spacing: .04em;
+}
+.tier-cta__flag svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+.tier-cta__text {
+  flex: 1; min-height: 67px; border-radius: 8px; background: #ecf3fc;
+  padding: 8px 16px; display: flex; flex-direction: column; justify-content: center;
+}
+.tier-cta__label { font-size: 12px; font-weight: 700; color: var(--blue); line-height: 1.4; }
+.tier-cta__vehicle { font-size: 16px; font-weight: 700; line-height: 1.5; }
+/* Tierごとの色（data-tier は q_tiers.tier の値。0=Tier対象外） */
+.tier-cta[data-tier="1"] .tier-cta__flag { background: linear-gradient(90deg, #ef8333, #ee451d, #ed0707); }
+.tier-cta[data-tier="2"] .tier-cta__flag { background: linear-gradient(90deg, #f9b233, #f77c19); }
+.tier-cta[data-tier="3"] .tier-cta__flag { background: linear-gradient(90deg, #3b8cf0, #105ed3); }
+.tier-cta[data-tier="4"] .tier-cta__flag { background: linear-gradient(90deg, #a0a0a0, #6f6f6f); }
+
+/* ===== クリック式入力（qsha-oh.com/main-form の FormClickInput 準拠） ===== */
+.pick {
+  position: relative; display: flex; align-items: center; height: 48px; padding: 0 64px 0 16px; cursor: pointer;
+  border: 1px solid var(--border-select); border-radius: 2px; background: #fff; font-size: 14px; color: #bbb;
+  transition: border-color .15s, box-shadow .15s; user-select: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23666' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center;
+}
+.pick:hover, .pick:focus { border-color: var(--blue); outline: none; }
+.pick.filled { color: var(--text); }
+.pick__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick__clear { display: none; position: absolute; right: 36px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; line-height: 20px; text-align: center; border-radius: 50%; color: #888; font-size: 16px; }
+.pick__clear:hover { background: #eee; color: #333; }
+.pick.filled .pick__clear { display: block; }
+
+/* ===== 選択モーダル（CarInfoModal 準拠） ===== */
+.cm { display: none; }
+.cm.is-open { display: block; }
+.cm__overlay { position: fixed; inset: 0; z-index: 9998; background: rgba(34,34,34,.5); }
+.cm__content { position: fixed; z-index: 9999; top: 51%; left: 50%; transform: translate(-50%, -50%); width: 95%; max-width: 800px; height: 90vh; background: #fff; border-radius: 8px; display: flex; flex-direction: column; }
+.cm__close { position: absolute; top: 32px; right: 32px; z-index: 11; width: 24px; height: 24px; cursor: pointer; border-radius: 2px; transition: .2s; }
+.cm__close:hover { background: #ccc; }
+.cm__close svg { width: 24px; height: 24px; display: block; }
+.cm__head { padding: 32px 32px 24px; display: flex; gap: 8px; align-items: center; }
+.cm__back { display: none; width: 24px; height: 24px; align-items: center; justify-content: center; cursor: pointer; border-radius: 2px; }
+.cm__back:hover { background: rgba(204,204,204,.1); }
+.cm__back svg { width: 8px; height: auto; fill: #888; }
+.cm.has-back .cm__back { display: flex; }
+.cm__title { margin: 0; font-size: 20px; font-weight: 700; line-height: 1; color: #333; }
+.cm__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 32px 12px; margin-right: 4px; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #888 transparent; }
+.cm__scroll::-webkit-scrollbar { width: 4px; background: transparent; }
+.cm__scroll::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+.cm__search { position: sticky; top: 0; z-index: 10; background: #fff; padding: 0 0 16px; display: flex; align-items: center; }
+.cm__search svg { position: absolute; left: 16px; width: 24px; height: 24px; fill: #555; pointer-events: none; }
+.cm__search input { width: 100%; height: auto; padding: 12px 16px 12px 44px; border: 1px solid #ccc; background: #fff; border-radius: 2px; font-size: 16px; outline: none; transition: border-color .2s; }
+.cm__search input:focus { border-color: var(--blue); box-shadow: none; }
+.cm__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.cm__chip { display: flex; align-items: center; padding: 8px 16px; border-radius: 100px; background: #f2f2f2; color: #888; cursor: pointer; font-size: 14px; line-height: 24px; font-weight: 700; }
+.cm__chip.active { background: var(--blue); color: #fff; }
+.cm__chip--country { padding: 6px 12px; font-size: 14px; line-height: 1.5; background: #f0f0f0; color: #222; font-weight: 400; }
+.cm__chip--country.active { color: #fff; }
+.cm__groups { display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; }
+.cm__gtitle { font-size: 16px; font-weight: 700; color: #333; scroll-margin-top: 68px; }
+.cm__grid { display: grid; grid-template-columns: repeat(3, minmax(100px, 1fr)); gap: 24px; padding: 24px 0 0; }
+.cm__grid--wide { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
+.cm__item { font-size: 14px; color: #333; cursor: pointer; line-height: 1.5; word-break: break-all; }
+.cm__item:hover { text-decoration: underline; }
+.cm__item.active { color: var(--blue); }
+.cm__item small { color: #888; font-size: 12px; }
+.cm__noresult { text-align: center; font-size: 20px; color: #333; margin-top: 120px; }
+.cm__noresult-link { text-align: center; margin-top: 16px; font-size: 14px; color: var(--blue); font-weight: 700; cursor: pointer; }
+.cm__noresult-link:hover { text-decoration: underline; }
+@media (max-width: 768px) {
+  .cm__content { height: 80vh; border-radius: 16px; }
+  .cm__close { top: 20px; right: 12px; }
+  .cm__head { padding: 20px; }
+  .cm__scroll { padding: 0 20px 4px; }
+  .cm__search svg { left: 8px; }
+  .cm__search input { padding: 12px 16px 12px 40px; }
+  .cm__chips { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; margin-bottom: 16px; padding-bottom: 8px; }
+  .cm__chips::-webkit-scrollbar { display: none; }
+  .cm__chip { flex: 0 0 auto; }
+  .cm__grid, .cm__grid--wide { grid-template-columns: repeat(2, minmax(100px, 1fr)); gap: 28px; }
+  .cm__noresult { font-size: 16px; margin-top: 120px; }
+}
+
+/* ===== 型式から車輌を探す ===== */
+.type-search-btn { margin-top: 8px; padding: 8px 14px; border: 1px solid var(--blue); border-radius: 4px; background: #fff; color: var(--blue); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.type-search-btn:hover { background: #ecf3fc; }
+.cm__tnote { font-size: 12px; color: #888; margin: 0 0 12px; }
+
+/* ===== Tier：Tier対象外・補足 ===== */
+.tier-cta[data-tier="0"] .tier-cta__flag { background: linear-gradient(90deg, #c8c8c8, #9a9a9a); }
+.tier-cta__note { font-size: 13px; color: #444; line-height: 1.5; display: none; }
+.tier-cta__note.is-visible { display: block; }
+body.has-tier-cta .main-form { padding-bottom: 150px; }
+@media (max-width: 767px) {
+  .tier-cta { padding: 10px 12px; }
+  .tier-cta__inner { gap: 10px; }
+  .tier-cta__flag { min-width: 112px; height: 56px; font-size: 18px; }
+  .tier-cta__flag svg { width: 20px; height: 20px; }
+  .tier-cta__text { min-height: 56px; padding: 6px 12px; }
+  .tier-cta__vehicle { font-size: 13px; }
+}
+.tier-cta__name { display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
+.tier-cta__cond { display: none; font-size: 12px; font-weight: 700; letter-spacing: 0; }
+.tier-cta__cond.is-visible { display: block; }
+.tier-cta.is-loading .tier-cta__flag { opacity: .45; }
+
+/* ===== 読み込み・エラー表示 ===== */
+.cm__content { overflow: hidden; }
+.cm__chips:empty { display: none; }
+.cm__loading { text-align: center; font-size: 14px; color: #888; margin-top: 120px; }
+.form-alert { max-width: 723px; margin: 32px auto 0; padding: 12px 16px; border: 1px solid #e03; border-radius: 4px; background: #fff5f6; color: #b00020; font-size: 14px; }
+.cm__item:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tier-cta__name { white-space: nowrap; }
+.tier-cta[data-tier="0"] .tier-cta__flag { font-size: 18px; }
+
+/* AT/MT とハンドル位置は横並び（Tier表示に隠れず、続けて入力できるように） */
+.f-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+@media (max-width: 767px) {
+  .f-row { grid-template-columns: minmax(0, 1fr); }
+  .tier-cta[data-tier="0"] .tier-cta__flag { font-size: 14px; gap: 6px; }
+}
+
+/* 年式モーダルの下部リンク */
+.cm__foot { display: none; background: #ecf3fc; }
+.cm__unknown { flex: 1; text-align: center; font-size: 14px; color: var(--blue); font-weight: 700; cursor: pointer; padding: 8px 4px; }
+.cm__unknown:hover { text-decoration: underline; }
